@@ -28,8 +28,9 @@ Releasing is `.claude/skills/shipping-a-release/SKILL.md`.
   `deploy-pages.yml` assembles: `web/index.html`, `web/bundle.json`, `static/`, `rulebooks/` in
   one folder (`python -m http.server`).
 - The deployed site has two levels: `web/landing.html` becomes the site root (`index.html`) and
-  the app sits under `app/` with its `static/` and `rulebooks/`. The landing page reads its logo
-  and fonts from `app/static/`, so the site carries one copy. Two steps run on every deploy:
+  the app sits under `app/` with its `static/` and `rulebooks/`. The landing page reads its art
+  and fonts from `app/static/`, so the site carries one copy. Its "See it in action" frame shows
+  the two preview pages in an iframe, scaled by the script at the end of the page. Two steps run on every deploy:
   - `scripts/build_preview_pages.py _site` writes `preview-design.html` and
     `preview-fleet.html`, the "See it in action" snapshots, **rendered from the real app through
     its test client** so a preview cannot drift; sanitising rewrites `/static/` to `app/static/`

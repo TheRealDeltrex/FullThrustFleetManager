@@ -7,6 +7,7 @@ deploy silently produces a page with a vDEV badge or a dead preview link on it.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -147,6 +148,20 @@ def test_the_page_names_every_ruleset_you_can_design_to(html):
     design_line = next(line for line in html.splitlines() if "<strong>Design ships</strong>" in line)
     for name in prose.values():
         assert name in design_line, f"web/landing.html does not offer designing to {name}"
+
+
+def test_the_line_up_shows_every_built_in_faction(html):
+    data = json.loads((ROOT / "data" / "factions.json").read_text(encoding="utf-8"))
+    factions = {f["id"] for group in data["factions"].values() for f in group}
+    line_up = html.split('<ul class="lineup">')[1].split("</ul>")[0]
+    shown = {Path(src).name.split("-")[0] for src in re.findall(r'src="([^"]+)"', line_up)}
+    assert shown == {f.lower() for f in factions} | {"custom"}
+
+
+def test_the_art_and_fonts_the_page_uses_exist(html):
+    used = set(re.findall(r'app/(static/[\w/.-]+\.\w+)', html))
+    missing = [path for path in sorted(used) if not (ROOT / path).is_file()]
+    assert used and not missing
 
 
 # ---- The preview pages -------------------------------------------------------------------------
